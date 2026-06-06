@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PinjamBar • Supabase</title>
+  <title>PinjamBar • supabaseClient</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabaseClient/supabaseClient-js@2"></script>
 </head>
 <body class="bg-slate-50">
 
@@ -130,10 +130,10 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://nzyamtfbetewfiahjwlh.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56eWFtdGZiZXRld2ZpYWhqd2xoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NjY1NTgsImV4cCI6MjA5NjM0MjU1OH0.G3QmiTGwJOStL0GapeeJGRwyEqSsFxjdHJP3zikqf0I';
+    const supabaseClient_URL = 'https://nzyamtfbetewfiahjwlh.supabaseClient.co';
+    const supabaseClient_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im56eWFtdGZiZXRld2ZpYWhqd2xoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA3NjY1NTgsImV4cCI6MjA5NjM0MjU1OH0.G3QmiTGwJOStL0GapeeJGRwyEqSsFxjdHJP3zikqf0I';
 
-    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabaseClientClient = supabaseClient.createClient(supabaseClient_URL, supabaseClient_KEY);
 
     let currentUser = null;
     let currentCart = [];
@@ -144,7 +144,7 @@
       const username = document.getElementById('login-username').value;
       const password = document.getElementById('login-password').value;
 
-      const { data, error } = await supabase
+      const { data, error } = await supabaseClient
         .from('users')
         .select('*')
         .eq('username', username)
@@ -190,8 +190,8 @@
 
     // ==================== ADMIN ====================
     async function loadAdminDashboard() {
-      const { data: items } = await supabase.from('items').select('*');
-      const { data: requests } = await supabase.from('borrow_requests').select('*');
+      const { data: items } = await supabaseClient.from('items').select('*');
+      const { data: requests } = await supabaseClient.from('borrow_requests').select('*');
 
       document.getElementById('stat-items').innerText = items?.length || 0;
       document.getElementById('stat-pending').innerText = requests?.filter(r => r.status === 'pending').length || 0;
@@ -230,7 +230,7 @@
       const container = document.getElementById('admin-requests-list');
       container.innerHTML = '';
 
-      const { data: requests } = await supabase.from('borrow_requests').select('*').eq('status', 'pending');
+      const { data: requests } = await supabaseClient.from('borrow_requests').select('*').eq('status', 'pending');
 
       if (!requests || requests.length === 0) {
         container.innerHTML = `<div class="text-center py-8 text-slate-400">Tidak ada pengajuan</div>`;
@@ -259,7 +259,7 @@
       const container = document.getElementById('admin-history-list');
       container.innerHTML = '';
 
-      const { data: requests } = await supabase.from('borrow_requests').select('*').order('request_date', { ascending: false });
+      const { data: requests } = await supabaseClient.from('borrow_requests').select('*').order('request_date', { ascending: false });
 
       requests.forEach(req => {
         const div = document.createElement('div');
@@ -280,7 +280,7 @@
       const grid = document.getElementById('user-items-grid');
       grid.innerHTML = '';
 
-      const { data: items } = await supabase.from('items').select('*');
+      const { data: items } = await supabaseClient.from('items').select('*');
 
       items.forEach(item => {
         const card = document.createElement('div');
@@ -325,7 +325,7 @@
     async function submitBorrowRequest() {
       if (currentCart.length === 0) return;
 
-      const { error } = await supabase.from('borrow_requests').insert({
+      const { error } = await supabaseClient.from('borrow_requests').insert({
         id: 'REQ' + Date.now(),
         user_id: currentUser.id,
         username: currentUser.username,
@@ -345,12 +345,12 @@
 
     // ==================== ADMIN ACTIONS ====================
     async function approveRequest(requestId) {
-      await supabase.from('borrow_requests').update({ status: 'approved' }).eq('id', requestId);
+      await supabaseClient.from('borrow_requests').update({ status: 'approved' }).eq('id', requestId);
       loadAdminRequests();
     }
 
     async function rejectRequest(requestId) {
-      await supabase.from('borrow_requests').update({ status: 'rejected' }).eq('id', requestId);
+      await supabaseClient.from('borrow_requests').update({ status: 'rejected' }).eq('id', requestId);
       loadAdminRequests();
     }
 
@@ -359,7 +359,7 @@
       const stock = prompt('Stok:', '1');
       if (!name) return;
 
-      supabase.from('items').insert({ name, stock: parseInt(stock) })
+      supabaseClient.from('items').insert({ name, stock: parseInt(stock) })
         .then(() => {
           alert('Barang ditambahkan');
           loadAdminDashboard();
@@ -368,13 +368,13 @@
 
     async function deleteItem(id) {
       if (!confirm('Hapus barang?')) return;
-      await supabase.from('items').delete().eq('id', id);
+      await supabaseClient.from('items').delete().eq('id', id);
       loadAdminDashboard();
     }
 
     // ==================== INIT ====================
     function init() {
-      console.log('%c[PinjamBar] Supabase version loaded', 'color:#64748b');
+      console.log('%c[PinjamBar] supabaseClient version loaded', 'color:#64748b');
     }
     window.onload = init;
   </script>
